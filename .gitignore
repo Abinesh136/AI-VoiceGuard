@@ -1,0 +1,29 @@
+# Maven / Java build artifacts
+backend/target/
+*.jar
+*.war
+*.class
+*.log
+
+# Environment files (never commit real credentials)
+.env
+.env.local
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.angular/
+
+# OS files
+.DS_Store
+Thumbs.db

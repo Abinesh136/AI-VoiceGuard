@@ -1,0 +1,389 @@
+{
+  "info": {
+    "_postman_id": "a7f2b4b2-7b4d-4d6f-9c2a-voiceguard-v1",
+    "name": "VoiceGuard - AI Call Failure Detection & RCA API",
+    "description": "Complete Postman collection for VoiceGuard Spring Boot APIs including positive, validation error, RBAC, and RCA workflows. Set collection variables baseUrl, adminUser, adminPassword, analystUser, analystPassword.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{adminUser}}", "type": "string" },
+      { "key": "password", "value": "{{adminPassword}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "adminUser", "value": "admin" },
+    { "key": "adminPassword", "value": "CHANGE_ME_ADMIN_PASSWORD" },
+    { "key": "analystUser", "value": "analyst" },
+    { "key": "analystPassword", "value": "CHANGE_ME_ANALYST_PASSWORD" },
+    { "key": "sampleCallId", "value": "CALL-DEMO-9001" },
+    { "key": "sampleReportId", "value": "RCA-REPLACE-ME" },
+    { "key": "sampleWebhookId", "value": "WH-DEMO-9001" }
+  ],
+  "item": [
+    {
+      "name": "1. System & Auth",
+      "item": [
+        {
+          "name": "System Health (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/api/system/health"
+          }
+        },
+        {
+          "name": "Actuator Health (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/actuator/health"
+          }
+        },
+        {
+          "name": "Current Authenticated User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Call Data Management (Module 1)",
+      "item": [
+        {
+          "name": "Register New Simulated Call (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"callId\": \"CALL-DEMO-9001\",\n  \"agentId\": \"AGENT-FLIGHT-01\",\n  \"customerRef\": \"CUST-SYN-9001\",\n  \"callStatus\": \"FAILED\",\n  \"language\": \"en-IN\",\n  \"durationSeconds\": 48,\n  \"totalLatencyMs\": 1620,\n  \"callCost\": 0.0450,\n  \"callStartTime\": \"2026-12-11T14:00:00\",\n  \"callEndTime\": \"2026-12-11T14:00:48\",\n  \"failureReason\": \"ASR transcription diverged from customer intent\",\n  \"referenceTranscript\": \"I want to cancel my flight.\",\n  \"asrTranscript\": \"I want to book my flight.\",\n  \"llmResponse\": \"Your flight booking is confirmed.\",\n  \"simulated\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/calls"
+          }
+        },
+        {
+          "name": "Register Call - Validation Error (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"callId\": \"\",\n  \"totalLatencyMs\": -50\n}"
+            },
+            "url": "{{baseUrl}}/api/calls"
+          }
+        },
+        {
+          "name": "Get All Calls (Filtered & Paginated)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/calls?status=FAILED&page=0&size=10&sortBy=callStartTime&sortDir=desc"
+          }
+        },
+        {
+          "name": "Get Call By Call ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/calls/{{sampleCallId}}"
+          }
+        },
+        {
+          "name": "Get Non-Existent Call (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/calls/CALL-DOES-NOT-EXIST"
+          }
+        },
+        {
+          "name": "Get Failed Calls",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/calls/failed?page=0&size=10"
+          }
+        },
+        {
+          "name": "Get Calls By Status",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/calls/status/DROPPED?page=0&size=10"
+          }
+        },
+        {
+          "name": "Update Call (ADMIN Only)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"callId\": \"CALL-DEMO-9001\",\n  \"agentId\": \"AGENT-FLIGHT-01\",\n  \"customerRef\": \"CUST-SYN-9001\",\n  \"callStatus\": \"FAILED\",\n  \"language\": \"en-IN\",\n  \"durationSeconds\": 48,\n  \"totalLatencyMs\": 1620,\n  \"callCost\": 0.0450,\n  \"callStartTime\": \"2026-12-11T14:00:00\",\n  \"callEndTime\": \"2026-12-11T14:00:48\",\n  \"failureReason\": \"Verified ASR mismatch on cancellation intent\",\n  \"referenceTranscript\": \"I want to cancel my flight.\",\n  \"asrTranscript\": \"I want to book my flight.\",\n  \"llmResponse\": \"Your flight booking is confirmed.\",\n  \"simulated\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/calls/{{sampleCallId}}"
+          }
+        },
+        {
+          "name": "Import Simulated Calls Batch JSON (ADMIN Only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"callId\": \"CALL-BATCH-9010\",\n    \"agentId\": \"AGENT-SUPPORT-02\",\n    \"customerRef\": \"CUST-SYN-9010\",\n    \"callStatus\": \"SUCCESS\",\n    \"language\": \"en-US\",\n    \"durationSeconds\": 72,\n    \"totalLatencyMs\": 690,\n    \"callCost\": 0.0612,\n    \"callStartTime\": \"2026-12-11T14:10:00\",\n    \"simulated\": true\n  }\n]"
+            },
+            "url": "{{baseUrl}}/api/calls/import/json"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Call Events (Module 2)",
+      "item": [
+        {
+          "name": "Record ASR Warning Event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"callId\": \"{{sampleCallId}}\",\n  \"component\": \"ASR\",\n  \"eventType\": \"TRANSCRIPTION_COMPLETED\",\n  \"eventStatus\": \"WARNING\",\n  \"latencyMs\": 640,\n  \"errorCode\": \"ASR_LOW_CONFIDENCE_MISMATCH\",\n  \"errorMessage\": \"Low confidence score 0.42 on noise-affected segment\",\n  \"eventTimestamp\": \"2026-12-11T14:00:02\"\n}"
+            },
+            "url": "{{baseUrl}}/api/events"
+          }
+        },
+        {
+          "name": "Get Events For Call",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/events/call/{{sampleCallId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Failure Detection (Module 3)",
+      "item": [
+        {
+          "name": "Run Failure Detection For Call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/failures/detect/{{sampleCallId}}"
+          }
+        },
+        {
+          "name": "Get All Detected Failures",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/failures?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get Failures By Component",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/failures/component/ASR"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. SQL Analytics (Module 4)",
+      "item": [
+        { "name": "Summary KPIs", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/summary" } },
+        { "name": "Component / Category / Language Breakdown", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/components" } },
+        { "name": "Daily & Weekly Trends", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/trends" } },
+        { "name": "Agent Performance Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/agents" } },
+        { "name": "Latency Analytics", "request": { "method": "GET", "url": "{{baseUrl}}/api/analytics/latency" } }
+      ]
+    },
+    {
+      "name": "6. RCA & PDF Reports (Modules 5 & 7)",
+      "item": [
+        {
+          "name": "Run Evidence-Based RCA on Call",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/rca/analyze/{{sampleCallId}}"
+          }
+        },
+        {
+          "name": "List & Search RCA Reports",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rca/reports?page=0&size=20"
+          }
+        },
+        {
+          "name": "Get RCA Reports By Call ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rca/reports/{{sampleCallId}}"
+          }
+        },
+        {
+          "name": "Update RCA Status & Human Verification",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolutionStatus\": \"RESOLVED\",\n  \"verifiedRootCause\": \"Confirmed background acoustic noise caused ASR intent inversion.\",\n  \"verificationResults\": \"Re-tested with updated noise filter; intent recognized accurately.\",\n  \"humanVerified\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/rca/reports/{{sampleReportId}}/status"
+          }
+        },
+        {
+          "name": "Add Investigation Note",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"author\": \"analyst@voiceguard.local\",\n  \"noteContent\": \"Verified chronological event order; LLM output was downstream reaction to ASR mismatch.\",\n  \"verificationNote\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/rca/reports/{{sampleReportId}}/notes"
+          }
+        },
+        {
+          "name": "Export RCA Report as PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rca/reports/{{sampleReportId}}/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Webhook Monitoring (Module 6)",
+      "item": [
+        {
+          "name": "Record Failed Webhook (HTTP 500)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"webhookId\": \"WH-DEMO-9001\",\n  \"callId\": \"{{sampleCallId}}\",\n  \"destinationEndpoint\": \"https://sim-crm.voiceguard.local/webhooks/call-completed\",\n  \"httpMethod\": \"POST\",\n  \"idempotencyKey\": \"idem-demo-9001\",\n  \"httpStatusCode\": 500,\n  \"deliveryStatus\": \"FAILED\",\n  \"retryCount\": 2,\n  \"requestTimestamp\": \"2026-12-11T14:00:49\",\n  \"responseTimestamp\": \"2026-12-11T14:00:50\",\n  \"errorDetails\": \"Downstream CRM returned 500 Internal Server Error\"\n}"
+            },
+            "url": "{{baseUrl}}/api/webhooks"
+          }
+        },
+        {
+          "name": "Get All Webhooks",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/webhooks?page=0&size=20" }
+        },
+        {
+          "name": "Get Failed Webhooks",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/webhooks/failed?page=0&size=20" }
+        },
+        {
+          "name": "Get Webhook Summary",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/webhooks/summary" }
+        },
+        {
+          "name": "Retry Idempotent Webhook (200 OK)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/webhooks/{{sampleWebhookId}}/retry?simulateSuccess=true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Simulation & RBAC (ADMIN Only)",
+      "item": [
+        {
+          "name": "Inject ASR Mismatch Scenario (ADMIN -> 201)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scenario\": \"ASR_MISMATCH\",\n  \"agentId\": \"AGENT-FLIGHT-01\",\n  \"language\": \"en-IN\",\n  \"autoRunDetection\": true,\n  \"autoGenerateRca\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/simulation/inject-failure"
+          }
+        },
+        {
+          "name": "Inject Simulation as ANALYST (Expected 403 Forbidden)",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                { "key": "username", "value": "{{analystUser}}", "type": "string" },
+                { "key": "password", "value": "{{analystPassword}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/api/simulation/seed?count=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Live Telemetry Stream (SSE)",
+      "item": [
+        {
+          "name": "Subscribe to Live Call Events (SSE)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "text/event-stream" }],
+            "url": "{{baseUrl}}/api/stream/events"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Live Call Handling & Speech Processing",
+      "item": [
+        {
+          "name": "Start Live Call Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"agentId\": \"AGENT-FLIGHT-01\",\n  \"language\": \"en-IN\",\n  \"simulated\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/live-calls/start"
+          }
+        },
+        {
+          "name": "Process Live Speech Turn (WER + Failure Detection + RCA)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"spokenText\": \"I want to cancel my flight.\",\n  \"faultProfile\": \"NOISY_ASR\",\n  \"autoRunRca\": true\n}"
+            },
+            "url": "{{baseUrl}}/api/live-calls/{{sampleCallId}}/utterance"
+          }
+        },
+        {
+          "name": "End Live Call Session",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dropped\": false,\n  \"triggerWebhook\": true,\n  \"simulateWebhookFailure\": false\n}"
+            },
+            "url": "{{baseUrl}}/api/live-calls/{{sampleCallId}}/end"
+          }
+        },
+        {
+          "name": "List Active Live Calls",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/live-calls/active"
+          }
+        }
+      ]
+    }
+  ]
+}

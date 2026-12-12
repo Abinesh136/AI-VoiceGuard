@@ -1,0 +1,4 @@
+callId,agentId,customerRef,callStatus,language,durationSeconds,totalLatencyMs,callCost,callStartTime,callEndTime,failureReason,referenceTranscript,asrTranscript,llmResponse
+CALL-CSV-001,AGENT-FLIGHT-01,CUST-SYN-101,SUCCESS,en-IN,95,780,0.0850,2026-12-10T09:15:00,2026-12-10T09:16:35,,Check my flight PNR status,Check my flight PNR status,Your flight AI-204 is on schedule.
+CALL-CSV-002,AGENT-FLIGHT-01,CUST-SYN-102,FAILED,en-IN,42,1620,0.0410,2026-12-10T09:20:00,2026-12-10T09:20:42,ASR transcription mismatch,I want to cancel my flight,I want to book my flight,Your flight booking is confirmed.
+CALL-CSV-003,AGENT-BANK-02,CUST-SYN-103,FAILED,hi-IN,18,2150,0.0250,2026-12-10T09:25:00,2026-12-10T09:25:18,LLM upstream timeout,Mere card ka balance batao,Mere card ka balance batao,
