@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" routerLink="/customer">
+      <span class="brand-logo">⚡</span>
+      <div>
+        <div class="brand-name">QuickVaani</div>
+        <div class="brand-tag">AI Multilingual Delivery Voice</div>
+      </div>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+      <a routerLink="/customer" routerLinkActive="active">Customer App</a>
+      <a routerLink="/partner" routerLinkActive="active">Delivery Partner</a>
+      <a routerLink="/demo" routerLinkActive="active">Split Live Demo</a>
+      <a routerLink="/ops" routerLinkActive="active">AI Ops & ConvoZen</a>
+      <a routerLink="/use-cases" routerLinkActive="active">Use Case Differences</a>
+    </nav>
+
+    <div class="status-cluster">
+      <span class="pill pill-brand">8 Indian Languages</span>
+      <span class="ws-pill" [class.online]="realtime.connected()">
+        <span class="ws-dot"></span>
+        {{ realtime.connected() ? 'Live WS' : 'Connecting...' }}
+      </span>
+    </div>
+  </div>
+</header>
+
+<main class="main-container">
+  <router-outlet />
+</main>

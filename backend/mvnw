@@ -1,0 +1,17 @@
+#!/usr/bin/env sh
+set -eu
+
+MAVEN_VERSION="3.9.9"
+MAVEN_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.zip"
+WRAPPER_DIR="${HOME}/.m2/wrapper/dists/apache-maven-${MAVEN_VERSION}"
+MVN_BIN="${WRAPPER_DIR}/apache-maven-${MAVEN_VERSION}/bin/mvn"
+
+if [ ! -x "${MVN_BIN}" ]; then
+  echo "[QuickVaani] Downloading Apache Maven ${MAVEN_VERSION}..."
+  mkdir -p "${WRAPPER_DIR}"
+  curl -fsSL "${MAVEN_URL}" -o "${WRAPPER_DIR}/maven.zip"
+  unzip -qo "${WRAPPER_DIR}/maven.zip" -d "${WRAPPER_DIR}"
+  rm -f "${WRAPPER_DIR}/maven.zip"
+fi
+
+exec "${MVN_BIN}" "$@"

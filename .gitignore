@@ -1,0 +1,26 @@
+# Build outputs & caches
+backend/target/
+frontend/dist/
+frontend/.angular/
+frontend/node_modules/
+
+# Environment & secrets
+.env
+*.local
+
+# IDE & Editor metadata
+.idea/
+.vscode/
+frontend/.vscode/
+backend/.settings/
+backend/.classpath
+backend/.project
+*.iml
+*.ipr
+*.iws
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
